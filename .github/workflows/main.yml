@@ -42,12 +42,19 @@ jobs:
 
       - name: Add icon, start screen and full screen mode
         run: |
-          cp -r android-res/. android/app/src/main/res/
+          RES=android/app/src/main/res
+          ICON=$(find . -path ./node_modules -prune -o -path ./android -prune -o -type f -name 'shark-icon*.png' -print | head -n 1)
+          if [ -z "$ICON" ]; then echo "::error::Upload shark-icon.png to the repository first"; exit 1; fi
+          echo "Using icon $ICON"
+          find $RES -name 'ic_launcher.*' -path '*mipmap*' -delete
+          find $RES -name 'ic_launcher_round.*' -path '*mipmap*' -delete
+          mkdir -p $RES/drawable-nodpi $RES/mipmap-xxxhdpi $RES/mipmap-anydpi-v26
+          cp "$ICON" $RES/drawable-nodpi/shark_icon.png
           for n in ic_launcher ic_launcher_round; do
-            sed -i 's#@mipmap/ic_launcher_foreground#@mipmap/ic_launcher_background#' android/app/src/main/res/mipmap-anydpi-v26/$n.xml
-            grep -q '<foreground android:drawable="@mipmap/ic_launcher_background"' android/app/src/main/res/mipmap-anydpi-v26/$n.xml
+            cp "$ICON" $RES/mipmap-xxxhdpi/$n.png
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/shark_icon"/><foreground android:drawable="@drawable/shark_icon"/></adaptive-icon>' > $RES/mipmap-anydpi-v26/$n.xml
           done
-          find android/app/src/main/res -name 'splash.png' -exec cp splash/splash.png {} \;
+          find $RES -name 'splash.png' -exec cp splash/splash.png {} \;
           cp android-src/MainActivity.java android/app/src/main/java/com/sharkattackreef/game/MainActivity.java
 
       - name: Set the version number
