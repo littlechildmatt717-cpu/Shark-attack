@@ -43,6 +43,10 @@ jobs:
       - name: Add icon, start screen and full screen mode
         run: |
           cp -r android-res/. android/app/src/main/res/
+          for n in ic_launcher ic_launcher_round; do
+            sed -i 's#@mipmap/ic_launcher_foreground#@mipmap/ic_launcher_background#' android/app/src/main/res/mipmap-anydpi-v26/$n.xml
+            grep -q '<foreground android:drawable="@mipmap/ic_launcher_background"' android/app/src/main/res/mipmap-anydpi-v26/$n.xml
+          done
           find android/app/src/main/res -name 'splash.png' -exec cp splash/splash.png {} \;
           cp android-src/MainActivity.java android/app/src/main/java/com/sharkattackreef/game/MainActivity.java
 
